@@ -1,0 +1,31 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header" [class.success]="type === 'success'" [class.error]="type === 'error'" [class.info]="type === 'info'" [class.warning]="type === 'warning'">
+      <span class="modal-icon">{{ getIcon() }}</span>
+      <h3 class="modal-title">{{ title }}</h3>
+      <button class="modal-close" (click)="closeModal()" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-message" [innerHTML]="message"></p>
+    </div>
+    <div class="modal-footer">
+      <button 
+        *ngIf="showCancel" 
+        class="modal-btn modal-btn-cancel" 
+        (click)="onCancel()"
+      >
+        {{ cancelText }}
+      </button>
+      <button 
+        class="modal-btn modal-btn-confirm" 
+        [class.success]="type === 'success'"
+        [class.error]="type === 'error'"
+        [class.info]="type === 'info'"
+        [class.warning]="type === 'warning'"
+        (click)="onConfirm()"
+      >
+        {{ confirmText }}
+      </button>
+    </div>
+  </div>
+</div>

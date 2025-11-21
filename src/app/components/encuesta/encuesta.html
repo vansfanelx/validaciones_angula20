@@ -1,0 +1,290 @@
+<div class="encuesta-container">
+  <div class="encuesta-card">
+    <div class="encuesta-header">
+      <h2>📋 Encuesta Dinámica</h2>
+      <p class="encuesta-subtitle">Completa tus datos personales y responde las preguntas</p>
+      
+      <!-- Barra de progreso -->
+      <div class="progress-container">
+        <div class="progress-bar">
+          <div 
+            class="progress-fill" 
+            [style.width.%]="getCompletitud()"
+            [class]="getCompletitudClass()">
+          </div>
+        </div>
+        <span class="progress-text">{{ getCompletitud() }}% completado</span>
+      </div>
+    </div>
+
+    <form [formGroup]="encuestaForm" (ngSubmit)="onSubmit()" novalidate>
+      
+      <!-- Datos Personales (FormGroup anidado) -->
+      <div class="section-card" formGroupName="datosPersonales">
+        <h3 class="section-title">👤 Datos Personales</h3>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nombre">
+              Nombre Completo 
+              <span class="required">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="nombre" 
+              formControlName="nombre"
+              [class.valid]="isValidPersonal('nombre')"
+              [class.invalid]="hasErrorPersonal('nombre')"
+              placeholder="Ej: Juan Pérez"
+            >
+            <small class="error-message" *ngIf="hasErrorPersonal('nombre')">
+              {{ getErrorPersonal('nombre') }}
+            </small>
+            <div class="field-status" *ngIf="datosPersonales.get('nombre')?.dirty || datosPersonales.get('nombre')?.touched">
+              <span class="status-badge" [class.valid]="datosPersonales.get('nombre')?.valid">
+                {{ datosPersonales.get('nombre')?.valid ? '✓ Válido' : '✗ Inválido' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edad">
+              Edad 
+              <span class="required">*</span>
+            </label>
+            <input 
+              type="number" 
+              id="edad" 
+              formControlName="edad"
+              [class.valid]="isValidPersonal('edad')"
+              [class.invalid]="hasErrorPersonal('edad')"
+              placeholder="Ej: 25"
+              min="18"
+              max="100"
+            >
+            <small class="error-message" *ngIf="hasErrorPersonal('edad')">
+              {{ getErrorPersonal('edad') }}
+            </small>
+            <div class="field-status" *ngIf="datosPersonales.get('edad')?.dirty || datosPersonales.get('edad')?.touched">
+              <span class="status-badge" [class.valid]="datosPersonales.get('edad')?.valid">
+                {{ datosPersonales.get('edad')?.valid ? '✓ Válido' : '✗ Inválido' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="correo">
+            Correo Electrónico 
+            <span class="required">*</span>
+          </label>
+          <input 
+            type="email" 
+            id="correo" 
+            formControlName="correo"
+            [class.valid]="isValidPersonal('correo')"
+            [class.invalid]="hasErrorPersonal('correo')"
+            placeholder="Ej: usuario@ejemplo.com"
+          >
+          <small class="error-message" *ngIf="hasErrorPersonal('correo')">
+            {{ getErrorPersonal('correo') }}
+          </small>
+          <div class="field-status" *ngIf="datosPersonales.get('correo')?.dirty || datosPersonales.get('correo')?.touched">
+            <span class="status-badge" [class.valid]="datosPersonales.get('correo')?.valid">
+              {{ datosPersonales.get('correo')?.valid ? '✓ Válido' : '✗ Inválido' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Estado del FormGroup de datos personales -->
+        <div class="group-status">
+          <small>
+            <strong>Estado:</strong>
+            <span [class.valid]="datosPersonales.valid" [class.invalid]="datosPersonales.invalid">
+              {{ datosPersonales.valid ? '✓ Completo' : '○ Incompleto' }}
+            </span>
+            |
+            <span [class.active]="datosPersonales.dirty">
+              {{ datosPersonales.dirty ? 'Modificado' : 'Sin cambios' }}
+            </span>
+          </small>
+        </div>
+      </div>
+
+      <!-- Respuestas (FormArray dinámico) -->
+      <div class="section-card">
+        <div class="section-header">
+          <h3 class="section-title">💬 Respuestas a Preguntas</h3>
+          <button 
+            type="button" 
+            class="btn btn-success btn-sm"
+            (click)="agregarRespuesta()"
+            title="Agregar nueva respuesta"
+          >
+            ➕ Agregar Respuesta
+          </button>
+        </div>
+
+        <small class="error-message" *ngIf="getErrorRespuestas()">
+          {{ getErrorRespuestas() }}
+        </small>
+
+        <!-- Array de respuestas -->
+        <div formArrayName="respuestas" class="respuestas-container">
+          <div 
+            *ngFor="let respuesta of respuestas.controls; let i = index" 
+            [formGroupName]="i"
+            class="respuesta-item"
+            [class.pristine]="getRespuestaGroup(i).pristine"
+            [class.dirty]="getRespuestaGroup(i).dirty"
+            [class.valid]="getRespuestaGroup(i).valid && getRespuestaGroup(i).touched"
+            [class.invalid]="getRespuestaGroup(i).invalid && getRespuestaGroup(i).touched"
+          >
+            <div class="respuesta-header">
+              <h4 class="respuesta-number">Pregunta #{{ i + 1 }}</h4>
+              <button 
+                type="button" 
+                class="btn btn-danger btn-sm"
+                (click)="eliminarRespuesta(i)"
+                title="Eliminar esta respuesta"
+                [disabled]="respuestas.length === 1"
+              >
+                🗑️ Eliminar
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'pregunta-' + i">
+                Selecciona una pregunta
+                <span class="required">*</span>
+              </label>
+              <select 
+                [id]="'pregunta-' + i"
+                formControlName="pregunta"
+                [class.valid]="isValidRespuesta(i, 'pregunta')"
+                [class.invalid]="hasError(i, 'pregunta')"
+              >
+                <option value="">-- Selecciona una pregunta --</option>
+                <option *ngFor="let pregunta of preguntasDisponibles" [value]="pregunta">
+                  {{ pregunta }}
+                </option>
+              </select>
+              <small class="error-message" *ngIf="hasError(i, 'pregunta')">
+                {{ getErrorRespuesta(i, 'pregunta') }}
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label [for]="'respuesta-' + i">
+                Tu respuesta
+                <span class="required">*</span>
+              </label>
+              <textarea 
+                [id]="'respuesta-' + i"
+                formControlName="respuesta"
+                [class.valid]="isValidRespuesta(i, 'respuesta')"
+                [class.invalid]="hasError(i, 'respuesta')"
+                placeholder="Escribe tu respuesta aquí (mínimo 10 caracteres)..."
+                rows="3"
+              ></textarea>
+              <small class="error-message" *ngIf="hasError(i, 'respuesta')">
+                {{ getErrorRespuesta(i, 'respuesta') }}
+              </small>
+              <small class="char-counter" *ngIf="getRespuestaGroup(i).get('respuesta')?.value">
+                {{ getRespuestaGroup(i).get('respuesta')?.value?.length || 0 }} caracteres
+              </small>
+            </div>
+
+            <!-- Estado de esta respuesta -->
+            <div class="respuesta-status">
+              <small>
+                <span class="status-dot" [class.valid]="getRespuestaGroup(i).valid"></span>
+                {{ getRespuestaGroup(i).valid ? '✓ Completa' : '○ Incompleta' }}
+                <span *ngIf="getRespuestaGroup(i).pristine" class="badge-pristine">Sin modificar</span>
+                <span *ngIf="getRespuestaGroup(i).dirty" class="badge-dirty">Modificado</span>
+              </small>
+            </div>
+          </div>
+
+          <!-- Mensaje cuando no hay respuestas -->
+          <div *ngIf="respuestas.length === 0" class="empty-state">
+            <p>No hay respuestas agregadas. Haz clic en "➕ Agregar Respuesta" para comenzar.</p>
+          </div>
+        </div>
+
+        <!-- Resumen del FormArray -->
+        <div class="array-summary">
+          <small>
+            <strong>Total de respuestas:</strong> {{ respuestas.length }}
+            <span class="separator">|</span>
+            <strong>Estado del array:</strong>
+            <span [class.valid]="respuestas.valid" [class.invalid]="respuestas.invalid">
+              {{ respuestas.valid ? '✓ Válido' : '✗ Inválido' }}
+            </span>
+          </small>
+        </div>
+      </div>
+
+      <!-- Estado general del formulario -->
+      <div class="form-summary">
+        <h4>📊 Estado General del Formulario</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Válido:</span>
+            <span class="summary-value" [class.yes]="encuestaForm.valid" [class.no]="!encuestaForm.valid">
+              {{ encuestaForm.valid ? 'Sí ✓' : 'No ✗' }}
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Modificado:</span>
+            <span class="summary-value" [class.yes]="encuestaForm.dirty" [class.no]="!encuestaForm.dirty">
+              {{ encuestaForm.dirty ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Tocado:</span>
+            <span class="summary-value" [class.yes]="encuestaForm.touched" [class.no]="!encuestaForm.touched">
+              {{ encuestaForm.touched ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Pendiente:</span>
+            <span class="summary-value" [class.yes]="encuestaForm.pending" [class.no]="!encuestaForm.pending">
+              {{ encuestaForm.pending ? 'Sí' : 'No' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="encuestaForm.pending"
+        >
+          <span *ngIf="!encuestaForm.pending">📤 Enviar Encuesta</span>
+          <span *ngIf="encuestaForm.pending">⏳ Validando...</span>
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="resetForm()"
+        >
+          🔄 Resetear
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Component -->
+<app-modal
+  [isOpen]="modalConfig.isOpen"
+  [title]="modalConfig.title"
+  [message]="modalConfig.message"
+  [type]="modalConfig.type"
+  [showCancel]="modalConfig.showCancel"
+  (confirm)="modalConfig.onConfirm(); closeModal()"
+  (cancel)="closeModal()"
+  (close)="closeModal()"></app-modal>

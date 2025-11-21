@@ -1,0 +1,285 @@
+<div class="registro-container">
+  <div class="registro-card">
+    <h1>Registro de Usuario</h1>
+    <p class="subtitle">Complete todos los campos para crear su cuenta</p>
+
+    <form [formGroup]="registroForm" (ngSubmit)="onSubmit()" novalidate>
+      
+      <!-- Nombre Completo -->
+      <div class="form-group">
+        <label for="nombreCompleto">Nombre Completo <span class="required">*</span></label>
+        <input 
+          type="text" 
+          id="nombreCompleto" 
+          formControlName="nombreCompleto"
+          class="form-control"
+          [class.invalid]="shouldShowError('nombreCompleto')"
+          [class.valid]="isTouched('nombreCompleto') && isValid('nombreCompleto')"
+          placeholder="Ej: Juan Pérez García"
+        />
+        <div class="field-states" *ngIf="isDirty('nombreCompleto') || isTouched('nombreCompleto')">
+          <small class="state-info">
+            <span [class.active]="isTouched('nombreCompleto')">Tocado</span> | 
+            <span [class.active]="isDirty('nombreCompleto')">Modificado</span> | 
+            <span [class.active]="isValid('nombreCompleto')" class="valid-state">Válido</span>
+            <span [class.active]="isInvalid('nombreCompleto')" class="invalid-state">Inválido</span>
+          </small>
+        </div>
+        <div class="error-message" *ngIf="shouldShowError('nombreCompleto')">
+          {{ getErrorMessage('nombreCompleto') }}
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email <span class="required">*</span></label>
+        <input 
+          type="email" 
+          id="email" 
+          formControlName="email"
+          class="form-control"
+          [class.invalid]="shouldShowError('email')"
+          [class.valid]="isTouched('email') && isValid('email')"
+          placeholder="Ej: usuario@ejemplo.com"
+        />
+        <div class="field-states" *ngIf="isDirty('email') || isTouched('email')">
+          <small class="state-info">
+            <span [class.active]="isTouched('email')">Tocado</span> | 
+            <span [class.active]="isDirty('email')">Modificado</span> | 
+            <span [class.active]="isValid('email')" class="valid-state">Válido</span>
+            <span [class.active]="isInvalid('email')" class="invalid-state">Inválido</span>
+          </small>
+        </div>
+        <div class="error-message" *ngIf="shouldShowError('email')">
+          {{ getErrorMessage('email') }}
+        </div>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="form-group">
+        <label for="password">Contraseña <span class="required">*</span></label>
+        <input 
+          type="password" 
+          id="password" 
+          formControlName="password"
+          class="form-control"
+          [class.invalid]="shouldShowError('password')"
+          [class.valid]="isTouched('password') && isValid('password')"
+          placeholder="Mínimo 8 caracteres (mayúscula, minúscula y número)"
+        />
+        <div class="field-states" *ngIf="isDirty('password') || isTouched('password')">
+          <small class="state-info">
+            <span [class.active]="isTouched('password')">Tocado</span> | 
+            <span [class.active]="isDirty('password')">Modificado</span> | 
+            <span [class.active]="isValid('password')" class="valid-state">Válido</span>
+            <span [class.active]="isInvalid('password')" class="invalid-state">Inválido</span>
+          </small>
+        </div>
+        <div class="error-message" *ngIf="shouldShowError('password')">
+          {{ getErrorMessage('password') }}
+        </div>
+        <small class="hint">Debe contener al menos 6 caracteres, letras y números</small>
+      </div>
+
+      <!-- Confirmar Contraseña -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar Contraseña <span class="required">*</span></label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          formControlName="confirmPassword"
+          class="form-control"
+          [class.invalid]="shouldShowError('confirmPassword')"
+          [class.valid]="isTouched('confirmPassword') && isValid('confirmPassword')"
+          placeholder="Repita su contraseña"
+        />
+        <div class="field-states" *ngIf="isDirty('confirmPassword') || isTouched('confirmPassword')">
+          <small class="state-info">
+            <span [class.active]="isTouched('confirmPassword')">Tocado</span> | 
+            <span [class.active]="isDirty('confirmPassword')">Modificado</span> | 
+            <span [class.active]="isValid('confirmPassword')" class="valid-state">Válido</span>
+            <span [class.active]="isInvalid('confirmPassword')" class="invalid-state">Inválido</span>
+          </small>
+        </div>
+        <div class="error-message" *ngIf="shouldShowError('confirmPassword')">
+          {{ getErrorMessage('confirmPassword') }}
+        </div>
+      </div>
+
+      <!-- DNI -->
+      <div class="form-group">
+        <label for="dni">DNI <span class="required">*</span></label>
+        <div class="input-with-status">
+          <input 
+            type="text" 
+            id="dni" 
+            formControlName="dni"
+            class="form-control"
+            [class.invalid]="shouldShowError('dni')"
+            [class.valid]="isTouched('dni') && isValid('dni')"
+            [class.pending]="isPending('dni')"
+            placeholder="Ej: 12345678"
+            maxlength="8"
+          />
+          <span class="async-indicator" *ngIf="isPending('dni')">
+            <span class="spinner"></span> Verificando...
+          </span>
+        </div>
+        <div class="field-states" *ngIf="isDirty('dni') || isTouched('dni')">
+          <small class="state-info">
+            <span [class.active]="isTouched('dni')">Tocado</span> | 
+            <span [class.active]="isDirty('dni')">Modificado</span> | 
+            <span [class.active]="isPending('dni')" class="pending-state">Validando</span> |
+            <span [class.active]="isValid('dni') && !isPending('dni')" class="valid-state">Válido</span>
+            <span [class.active]="isInvalid('dni') && !isPending('dni')" class="invalid-state">Inválido</span>
+          </small>
+        </div>
+        <div class="error-message" *ngIf="shouldShowError('dni')">
+          {{ getErrorMessage('dni') }}
+        </div>
+        <small class="hint">Formato: 8 dígitos numéricos (ej: 12345678)</small>
+      </div>
+
+      <!-- Aceptar Términos -->
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox" 
+            id="aceptarTerminos" 
+            formControlName="aceptarTerminos"
+          />
+          <span>Acepto los términos y condiciones <span class="required">*</span></span>
+        </label>
+        <div class="error-message" *ngIf="shouldShowError('aceptarTerminos')">
+          {{ getErrorMessage('aceptarTerminos') }}
+        </div>
+      </div>
+
+      <!-- Resumen de validación -->
+      <div class="validation-summary" *ngIf="submitted && registroForm.invalid">
+        <h3>⚠️ Errores en el formulario</h3>
+        <ul>
+          <li *ngIf="f['nombreCompleto'].invalid">
+            <strong>Nombre Completo:</strong> {{ getErrorMessage('nombreCompleto') }}
+          </li>
+          <li *ngIf="f['email'].invalid">
+            <strong>Email:</strong> {{ getErrorMessage('email') }}
+          </li>
+          <li *ngIf="f['password'].invalid">
+            <strong>Contraseña:</strong> {{ getErrorMessage('password') }}
+          </li>
+          <li *ngIf="f['confirmPassword'].invalid">
+            <strong>Confirmar Contraseña:</strong> {{ getErrorMessage('confirmPassword') }}
+          </li>
+          <li *ngIf="f['dni'].invalid">
+            <strong>DNI:</strong> {{ getErrorMessage('dni') }}
+          </li>
+          <li *ngIf="f['aceptarTerminos'].invalid">
+            <strong>Términos:</strong> {{ getErrorMessage('aceptarTerminos') }}
+          </li>
+        </ul>
+      </div>
+
+      <!-- Estado del formulario -->
+      <div class="form-status-panel">
+        <h4>Estado del Formulario</h4>
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-label">Válido:</span>
+            <span class="status-value" [class.yes]="registroForm.valid" [class.no]="!registroForm.valid">
+              {{ registroForm.valid ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Inválido:</span>
+            <span class="status-value" [class.yes]="registroForm.invalid" [class.no]="!registroForm.invalid">
+              {{ registroForm.invalid ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Tocado:</span>
+            <span class="status-value" [class.yes]="registroForm.touched" [class.no]="!registroForm.touched">
+              {{ registroForm.touched ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Modificado:</span>
+            <span class="status-value" [class.yes]="registroForm.dirty" [class.no]="!registroForm.dirty">
+              {{ registroForm.dirty ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Sin cambios:</span>
+            <span class="status-value" [class.yes]="registroForm.pristine" [class.no]="!registroForm.pristine">
+              {{ registroForm.pristine ? 'Sí' : 'No' }}
+            </span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Pendiente:</span>
+            <span class="status-value" [class.yes]="registroForm.pending" [class.no]="!registroForm.pending">
+              {{ registroForm.pending ? 'Sí' : 'No' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button 
+          type="submit" 
+          class="btn btn-primary"
+          [disabled]="registroForm.pending"
+        >
+          <span *ngIf="!registroForm.pending">Registrar</span>
+          <span *ngIf="registroForm.pending">Validando...</span>
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="resetForm()"
+        >
+          Resetear
+        </button>
+      </div>
+    </form>
+
+    <!-- Sección de utilidades de localStorage -->
+    <div class="storage-utilities">
+      <h4>🗄️ Gestión de localStorage</h4>
+      <p class="storage-info">
+        Los DNIs registrados se almacenan en localStorage para simular una base de datos persistente.
+      </p>
+      <div class="utility-buttons">
+        <button 
+          type="button" 
+          class="btn btn-info"
+          (click)="showRegisteredDNIs()"
+        >
+          📋 Ver DNIs Registrados
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-danger"
+          (click)="clearDNIs()"
+        >
+          🗑️ Limpiar Todos los DNIs
+        </button>
+      </div>
+      <small class="storage-hint">
+        💡 <strong>Tip:</strong> Abre la consola del navegador (F12) para ver más detalles sobre los DNIs almacenados.
+      </small>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Component -->
+<app-modal
+  [isOpen]="modalConfig.isOpen"
+  [title]="modalConfig.title"
+  [message]="modalConfig.message"
+  [type]="modalConfig.type"
+  [showCancel]="modalConfig.showCancel"
+  (confirm)="modalConfig.onConfirm(); closeModal()"
+  (cancel)="closeModal()"
+  (close)="closeModal()"></app-modal>
+
